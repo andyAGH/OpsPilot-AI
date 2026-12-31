@@ -2,6 +2,10 @@
 
 OpsPilot investigates a recorded failure in a synthetic Spring Boot portfolio service. A local Qwen model chooses read-only diagnostic tools over MCP. LangGraph manages the investigation and Python checks the model's diagnosis against the measurements.
 
+![OpsPilot CLI replay showing Qwen investigating HikariCP pool exhaustion and the lab revealing the simulated cause](docs/OpsPilot-Root-Cause.gif)
+
+*This condensed replay ends with the simulator’s answer key, which was hidden from Qwen during the investigation.*
+
 In the included lab run, 40 of 460 HTTP requests failed. All 10 database connections were busy, 20 requests were waiting and HikariCP reported an acquisition timeout after 6,008 ms. These observations establish pool exhaustion. They do not establish why connections were held.
 
 ## Try the recorded incident
