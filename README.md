@@ -1,6 +1,8 @@
 # OpsPilot AI
 
-OpsPilot investigates a recorded failure in a synthetic Spring Boot portfolio service. A local Qwen model chooses read-only diagnostic tools over MCP. LangGraph manages the investigation and Python checks the model's diagnosis against the measurements.
+**OpsPilot AI is a read-only AI assistant that helps support engineers investigate slow or failing APIs.** It analyzes logs and performance metrics, cites the evidence behind its diagnosis, and suggests what to check next.
+
+The current demo uses a simulated banking service to show how engineers can trace failed portfolio requests to an exhausted database connection pool. OpsPilot works with recorded data and never changes the application.
 
 ![OpsPilot CLI replay showing Qwen investigating HikariCP pool exhaustion and the lab revealing the simulated cause](docs/OpsPilot-Root-Cause.gif)
 
