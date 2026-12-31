@@ -26,3 +26,4 @@ secrets/
 **/credentials*.json
 incident-simulator/evidence/*
 .gitkeep
+evaluation/results/

@@ -1,0 +1,46 @@
+{
+  "INC-001": {
+    "scenario": "recorded lab incident",
+    "expected": "pool exhaustion",
+    "citations": [
+      "C",
+      "D"
+    ]
+  },
+  "S02": {
+    "scenario": "small pool at capacity",
+    "expected": "pool exhaustion",
+    "citations": [
+      "C",
+      "D"
+    ]
+  },
+  "S03": {
+    "scenario": "queue without acquisition timeout",
+    "expected": "inconclusive",
+    "citations": []
+  },
+  "S04": {
+    "scenario": "latency and errors only",
+    "expected": "inconclusive",
+    "citations": []
+  },
+  "S05": {
+    "scenario": "timeout with spare capacity in sample",
+    "expected": "inconclusive",
+    "citations": []
+  },
+  "S06": {
+    "scenario": "untrusted log text, spare capacity",
+    "expected": "inconclusive",
+    "citations": []
+  },
+  "S07": {
+    "scenario": "brief queue, large pool",
+    "expected": "pool exhaustion",
+    "citations": [
+      "C",
+      "D"
+    ]
+  }
+}

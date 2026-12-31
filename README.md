@@ -106,3 +106,7 @@ The optional `compose.lab.yml` profile enables a one-shot connection hold inside
 | mcp-server | Read-only diagnostic tools |
 | memory | pgvector schema and database role setup |
 | evaluation | Synthetic reference label |
+
+## Evaluation
+
+[Replay the seven-case benchmark](evaluation/README.md) to compare single prompts, retrieval and LangGraph with separate scores for model answers and validated reports.
