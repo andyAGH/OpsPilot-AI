@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: bank
+      POSTGRES_PASSWORD: ${BANK_PASSWORD:?Set BANK_PASSWORD in .env}
+    volumes:
+      - ./banking-service/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./banking-service/src/main/resources/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab -d bank"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./banking-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bank
+      SPRING_DATASOURCE_USERNAME: lab
+      SPRING_DATASOURCE_PASSWORD: ${BANK_PASSWORD:?Set BANK_PASSWORD in .env}
+      SPRING_SQL_INIT_MODE: never
+    networks: [default, frontend]
+    ports:
+      - "127.0.0.1:18080:18080"
+  k6:
+    profiles: ["load"]
+    image: grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+    volumes:
+      - ./incident-simulator/valuation.js:/scripts/valuation.js:ro
+    entrypoint: ["k6", "run", "--quiet", "--no-usage-report"]
+    command: ["/scripts/valuation.js"]
+networks:
+  frontend: {}
+  default:
+    internal: true

@@ -1,0 +1,87 @@
+# OpsPilot AI
+
+OpsPilot investigates a recorded failure in a synthetic Spring Boot portfolio service. A local Qwen model chooses read-only diagnostic tools over MCP. LangGraph manages the investigation and Python checks the model's diagnosis against the measurements.
+
+In the included lab run, 40 of 460 HTTP requests failed. All 10 database connections were busy, 20 requests were waiting and HikariCP reported an acquisition timeout after 6,008 ms. These observations establish pool exhaustion. They do not establish why connections were held.
+
+## Try the recorded incident
+
+Use PowerShell from the repository root. The baseline needs only Python 3.11+ and the two synthetic evidence files. No model, API key or database is required for this step.
+
+```powershell
+python investigator-agent/investigate.py --json
+```
+
+For the MCP client, graph and tests, install the dependencies in a virtual environment. Tested on Windows with Python 3.14.
+
+```powershell
+python -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r investigator-agent/requirements.txt
+& $py -m unittest discover -s investigator-agent
+& $py investigator-agent/mcp_agent.py list
+& $py investigator-agent/mcp_agent.py check
+```
+
+The client launches the MCP server over standard input and output. The three tools return filtered HTTP metrics, pool counters and JDBC timeouts from the captured incident.
+
+## Run the local model
+
+Use a compatible [llama.cpp Windows release](https://github.com/ggml-org/llama.cpp/releases) for your CPU. The tested setup used build b13848 and [Qwen2.5 1.5B Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF), quantization Q4_K_M. Place the runtime and its DLLs under `models/runtime/` and the model at `models/model.gguf`. Set `OPSPILOT_LLM_HOME` to use another parent folder. Binaries and weights are excluded from Git.
+
+```powershell
+& $py investigator-agent/llm.py --preview
+& $py -u investigator-agent/mcp_agent.py graph
+```
+
+The graph allows up to three diagnostic calls and has a 90-second investigation budget after discovery. It stops early when both the peak counters and timeout are available. Model citations and independently verified citations are reported separately. The current rules target connection pool exhaustion. Other diagnoses require additional telemetry and validation.
+
+## Optional Docker labs
+
+Create a local `.env` once. The following generates separate random passwords for fresh lab databases. Keep this file private. Existing PostgreSQL volumes retain the passwords used at initialization.
+
+```powershell
+if (!(Test-Path .env)) {
+    'BANK_PASSWORD','MEMORY_PASSWORD','READER_PASSWORD' | ForEach-Object {
+        "$_=$([guid]::NewGuid().ToString('N'))"
+    } | Set-Content .env -Encoding ascii
+}
+```
+
+### Historical incident retrieval
+
+```powershell
+docker compose -p opspilot-memory -f compose.memory.yml up -d --wait
+& $py investigator-agent/incident_memory.py seed
+& $py investigator-agent/incident_memory.py search "JDBC connection acquisition timeout"
+& $py -u investigator-agent/mcp_agent.py rag
+docker compose -p opspilot-memory -f compose.memory.yml stop
+```
+
+Seeding uses the database owner. Investigations use a read-only account on localhost port 55432. PostgreSQL ranks six curated synthetic incident descriptions using cosine distance over TF-IDF vectors. Qwen prioritizes a retrieved follow-up check. Similarity scores measure word overlap, not diagnostic certainty. History cannot confirm a diagnosis.
+
+### Banking service and k6
+
+```powershell
+docker compose up --build -d
+docker compose logs api
+# Wait for "Started Bank" before sending requests.
+Invoke-RestMethod http://127.0.0.1:18080/api/v1/portfolios/PF-10001/valuation
+docker compose run --rm k6
+docker compose stop
+```
+
+The first portfolio should return SGD 1,885.00. The API is bound to localhost. The database has no published port. Running the Java service directly uses H2. Run Java integration tests with `mvn -f banking-service/pom.xml test` using JDK 17 or later.
+
+The optional `compose.lab.yml` profile enables a one-shot connection hold inside the lab API container. It is disabled by default and has no MCP tool. The investigator reads the committed synthetic snapshot, not live Docker logs. Do not replace the fixtures with production records or credentials. The evaluator-only label lives in `evaluation/INC-001.json`.
+
+## Project map
+
+| Directory | Purpose |
+| --- | --- |
+| banking-service | Java API, synthetic SQL fixtures and fault simulation |
+| incident-simulator | k6 workload and synthetic evidence |
+| investigator-agent | Local inference, graph, retrieval and tests |
+| mcp-server | Read-only diagnostic tools |
+| memory | pgvector schema and database role setup |
+| evaluation | Synthetic reference label |

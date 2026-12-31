@@ -1,0 +1,20 @@
+services:
+  memory:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: incidents
+      POSTGRES_USER: lab_owner
+      POSTGRES_PASSWORD: ${MEMORY_PASSWORD:?Set MEMORY_PASSWORD in .env}
+      READER_PASSWORD: ${READER_PASSWORD:?Set READER_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - history:/var/lib/postgresql/data
+      - ./memory/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab_owner -d incidents"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  history:

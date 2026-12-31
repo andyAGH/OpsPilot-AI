@@ -1,0 +1,68 @@
+2026-12-31T04:17:12.938Z POOL active=0 idle=9 waiting=0 max=10
+2026-12-31T04:17:12.968Z POOL active=10 idle=0 waiting=0 max=10
+2026-12-31T04:17:13.969Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:14.970Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:15.970Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:16.972Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:17.973Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:18.974Z POOL active=10 idle=0 waiting=20 max=10
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6008ms (total=10, active=10, idle=0, waiting=7)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6002ms (total=10, active=10, idle=0, waiting=8)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6004ms (total=10, active=10, idle=0, waiting=5)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6001ms (total=10, active=10, idle=0, waiting=10)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6004ms (total=10, active=10, idle=0, waiting=8)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6009ms (total=10, active=10, idle=0, waiting=5)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6016ms (total=10, active=10, idle=0, waiting=0)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6003ms (total=10, active=10, idle=0, waiting=3)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6005ms (total=10, active=10, idle=0, waiting=2)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6001ms (total=10, active=10, idle=0, waiting=10)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6008ms (total=10, active=10, idle=0, waiting=5)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6000ms (total=10, active=10, idle=0, waiting=6)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6009ms (total=10, active=10, idle=0, waiting=5)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6008ms (total=10, active=10, idle=0, waiting=5)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6001ms (total=10, active=10, idle=0, waiting=4)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6006ms (total=10, active=10, idle=0, waiting=1)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6001ms (total=10, active=10, idle=0, waiting=9)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6015ms (total=10, active=10, idle=0, waiting=3)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6000ms (total=10, active=10, idle=0, waiting=7)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6005ms (total=10, active=10, idle=0, waiting=8)
+2026-12-31T04:17:19.974Z POOL active=10 idle=0 waiting=0 max=10
+2026-12-31T04:17:20.976Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:21.977Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:22.979Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:23.980Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:24.982Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:25.985Z POOL active=10 idle=0 waiting=20 max=10
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6004ms (total=10, active=10, idle=0, waiting=19)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6001ms (total=10, active=10, idle=0, waiting=18)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6000ms (total=10, active=10, idle=0, waiting=17)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6002ms (total=10, active=10, idle=0, waiting=15)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6000ms (total=10, active=10, idle=0, waiting=14)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6000ms (total=10, active=10, idle=0, waiting=13)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6004ms (total=10, active=10, idle=0, waiting=11)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6005ms (total=10, active=10, idle=0, waiting=10)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6007ms (total=10, active=10, idle=0, waiting=9)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6007ms (total=10, active=10, idle=0, waiting=8)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6008ms (total=10, active=10, idle=0, waiting=7)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6010ms (total=10, active=10, idle=0, waiting=6)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6006ms (total=10, active=10, idle=0, waiting=4)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6014ms (total=10, active=10, idle=0, waiting=5)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6012ms (total=10, active=10, idle=0, waiting=3)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6015ms (total=10, active=10, idle=0, waiting=2)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6002ms (total=10, active=10, idle=0, waiting=12)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6015ms (total=10, active=10, idle=0, waiting=1)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6026ms (total=10, active=10, idle=0, waiting=0)
+java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 6000ms (total=10, active=10, idle=0, waiting=16)
+2026-12-31T04:17:26.986Z POOL active=10 idle=0 waiting=20 max=10
+2026-12-31T04:17:27.989Z POOL active=1 idle=9 waiting=19 max=10
+2026-12-31T04:17:28.990Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:29.992Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:30.994Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:31.996Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:32.997Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:34.000Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:35.002Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:36.004Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:37.005Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:38.007Z POOL active=0 idle=10 waiting=0 max=10
+2026-12-31T04:17:39.008Z POOL active=0 idle=10 waiting=0 max=10
