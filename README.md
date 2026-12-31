@@ -96,6 +96,25 @@ The first portfolio should return SGD 1,885.00. The API is bound to localhost. T
 
 The optional `compose.lab.yml` profile enables a one-shot connection hold inside the lab API container. It is disabled by default and has no MCP tool. The investigator reads the committed synthetic snapshot, not live Docker logs. Do not replace the fixtures with production records or credentials. The evaluator-only label lives in `evaluation/INC-001.json`.
 
+## Live monitoring in the local lab
+
+Docker Compose starts Prometheus and Grafana alongside the bank. The separate incident memory database is optional. Set up the lab passwords above once before the first build.
+
+```powershell
+docker compose up -d --build
+docker compose ps
+# After Spring Boot starts, warm up the valuation endpoint.
+Invoke-RestMethod http://127.0.0.1:18080/api/v1/portfolios/PF-10001/valuation
+Start-Sleep -Seconds 10
+docker compose run --rm k6 --vus 20 --duration 30s /scripts/valuation.js
+```
+
+Open the [portfolio dashboard](http://127.0.0.1:3000/d/opspilot-bank/opspilot-ai-7c-portfolio-valuation) and [Prometheus targets](http://127.0.0.1:9090/targets). Grafana grants anonymous viewers read access to the local data source. Keep both ports on loopback. The bank exposes health and Prometheus metrics on a separate management listener, unpublished on the host in Docker.
+
+Prometheus polls every five seconds. HTTP panels filter to the valuation route and use one-minute windows. With no recent traffic, latency and error percentages can be blank. Compare the time series with k6 client measurements, allowing for server-side histogram estimates, sampling and the different time windows. Brief connection activity may fall between scrapes. UP only means the scrape succeeded.
+
+Configuration lives in `observability/`. The named metrics volume retains up to three days with a 512 MB retention target. To pause only monitoring, run `docker compose stop grafana prometheus`. Use `docker compose up -d` to resume. The investigator still reads recorded evidence.
+
 ## Project map
 
 | Directory | Purpose |
@@ -105,7 +124,8 @@ The optional `compose.lab.yml` profile enables a one-shot connection hold inside
 | investigator-agent | Local inference, graph, retrieval and tests |
 | mcp-server | Read-only diagnostic tools |
 | memory | pgvector schema and database role setup |
-| evaluation | Synthetic reference label |
+| evaluation | Synthetic cases and scoring |
+| observability | Prometheus and Grafana provisioning |
 
 ## Evaluation
 

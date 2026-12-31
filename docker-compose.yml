@@ -19,6 +19,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      MANAGEMENT_SERVER_ADDRESS: 0.0.0.0
       SERVER_ADDRESS: 0.0.0.0
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bank
       SPRING_DATASOURCE_USERNAME: lab
@@ -34,6 +35,42 @@ services:
       - ./incident-simulator/valuation.js:/scripts/valuation.js:ro
     entrypoint: ["k6", "run", "--quiet", "--no-usage-report"]
     command: ["/scripts/valuation.js"]
+  prometheus:
+    image: prom/prometheus@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=512MB
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - metrics:/prometheus
+    networks: [frontend]
+    ports:
+      - "127.0.0.1:9090:9090"
+  grafana:
+    image: grafana/grafana@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    depends_on: [prometheus]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /dashboards/bank.json
+    volumes:
+      - ./observability/datasource.yml:/etc/grafana/provisioning/datasources/bank.yml:ro
+      - ./observability/provider.yml:/etc/grafana/provisioning/dashboards/bank.yml:ro
+      - ./observability/dashboards:/dashboards:ro
+    networks: [frontend]
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  metrics:
 networks:
   frontend: {}
   default:
