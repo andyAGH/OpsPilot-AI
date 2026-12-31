@@ -8,11 +8,12 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 import agent
+import llm
 
 SERVER = Path(__file__).resolve().parents[1] / "mcp-server" / "server.py"
 
 
-async def main(mode):
+async def main(mode, provider="local"):
     params = StdioServerParameters(command=sys.executable, args=[str(SERVER)])
     async with stdio_client(params) as streams, ClientSession(*streams) as session:
         with anyio.fail_after(15):
@@ -46,7 +47,23 @@ async def main(mode):
 
         if mode in ("graph", "rag"):
             from investigation_graph import run
-            print(json.dumps(await run(call, catalog, use_memory=mode == "rag"), indent=2))
+            cloud = None
+            if provider == "openai":
+                from openai_provider import CloudRun, MODEL, ProviderError
+                try:
+                    cloud = CloudRun()
+                except ProviderError as exc:
+                    raise SystemExit(str(exc)) from None
+            token = llm.cloud_run.set(cloud)
+            try:
+                report = await run(call, catalog, use_memory=mode == "rag")
+            finally:
+                llm.cloud_run.reset(token)
+            if cloud:
+                report["usage"] = {"model": MODEL, "requests": cloud.calls,
+                                   "input_tokens": cloud.input_tokens,
+                                   "output_tokens": cloud.output_tokens}
+            print(json.dumps(report, indent=2))
             return
 
         # Keep stdio responsive while the synchronous Qwen loop runs in a worker.
@@ -60,4 +77,9 @@ async def main(mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["list", "check", "run", "graph", "rag"], default="run", nargs="?")
-    anyio.run(main, parser.parse_args().mode)
+    parser.add_argument("--provider", choices=["local", "openai"], default="local",
+                        help="OpenAI sends synthetic evidence to a paid API (graph/rag only)")
+    args = parser.parse_args()
+    if args.provider == "openai" and args.mode not in {"graph", "rag"}:
+        parser.error("Use graph or rag with --provider openai")
+    anyio.run(main, args.mode, args.provider)

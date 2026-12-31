@@ -36,6 +36,21 @@ Use a compatible [llama.cpp Windows release](https://github.com/ggml-org/llama.c
 
 The graph allows up to three diagnostic calls and has a 90-second investigation budget after discovery. It stops early when both the peak counters and timeout are available. Model citations and independently verified citations are reported separately. The current rules target connection pool exhaustion. Other diagnoses require additional telemetry and validation.
 
+## Optional OpenAI provider
+
+The default is local Qwen. The following commands explicitly opt in to billable OpenAI Responses API requests. Use only the synthetic lab evidence. The client reads OPENAI_API_KEY from the current process environment. Keep credentials out of source files, prompts and Git.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r investigator-agent/requirements.txt
+[bool]$env:OPENAI_API_KEY
+& $py -u investigator-agent/mcp_agent.py graph --provider openai
+```
+
+The graph sends the synthetic alert, approved tool descriptions and filtered observations to GPT-6.1 Terra (`gpt-6.1-terra`, reasoning effort `none`). The model chooses from the remaining tools using a strict JSON schema. Python executes MCP tools locally and checks the diagnosis. No hosted tools are enabled. To include selected synthetic historical cases, start and seed the memory database below, then use `rag --provider openai` instead of `graph --provider openai`.
+
+Each run permits at most four model requests, with 160 output tokens per request, automatic SDK retries disabled, and store=false. Usage counts come from completed responses. These limits are not a dollar cap. The provider does not silently switch if a request fails. The test suite uses simulated OpenAI responses and does not require a real API key.
+
 ## Optional Docker labs
 
 Create a local `.env` once. The following generates separate random passwords for fresh lab databases. Keep this file private. Existing PostgreSQL volumes retain the passwords used at initialization.

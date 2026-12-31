@@ -33,7 +33,7 @@ def build_graph(call, remaining, choose=agent.select, diagnose=llm.infer, emit=p
                 choose, s["alert"], dict(s["facts"]), tuple(names), remaining())
             if not isinstance(req, dict) or set(req) != {"tool"} or req["tool"] not in names:
                 raise ValueError("Invalid or repeated tool")
-            name, actor = req["tool"], "Qwen"
+            name, actor = req["tool"], llm.model_name()
         emit(f"select_tool | {actor} -> {name}")
         return {"selected": name}
 
@@ -56,7 +56,7 @@ def build_graph(call, remaining, choose=agent.select, diagnose=llm.infer, emit=p
         return "verify"
 
     async def propose(s):
-        emit("diagnose    | Qwen evaluates collected observations")
+        emit(f"diagnose    | {llm.model_name()} evaluates collected observations")
         answer = await anyio.to_thread.run_sync(diagnose, dict(s["facts"]), remaining())
         return {"answer": answer}
 
@@ -85,7 +85,7 @@ def build_graph(call, remaining, choose=agent.select, diagnose=llm.infer, emit=p
             emit(f"retrieve    | {text} -> {[row['id'] for row in matches]}")
             report["historical_matches"] = matches
             if matches:
-                emit("generate    | Qwen selects a historical follow-up")
+                emit(f"generate    | {llm.model_name()} selects a historical follow-up")
                 report["historical_follow_up"] = await anyio.to_thread.run_sync(
                     memory.generate, s["facts"], matches, remaining())
         except (memory.psycopg.Error, OSError, ValueError, subprocess.SubprocessError) as error:
@@ -130,4 +130,7 @@ async def run(call, catalog, *, seconds=agent.SECONDS, **options):
             remaining()
             return final["report"]
     except (ValueError, TimeoutError, OSError, subprocess.SubprocessError, McpError) as error:
-        return {"diagnosis": "inconclusive", "reason": type(error).__name__}
+        reason = type(error).__name__
+        if llm.cloud_run.get() and reason == "ProviderError":
+            reason = str(error)
+        return {"diagnosis": "inconclusive", "reason": reason}

@@ -1,5 +1,6 @@
 """One local LLM call. No agent tools or network services."""
 import argparse
+from contextvars import ContextVar
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,13 @@ import subprocess
 from investigate import read_evidence, POOL, TIMEOUT
 
 from dotenv import dotenv_values
+
+cloud_run = ContextVar("cloud_run", default=None)
+
+
+def model_name():
+    return "OpenAI" if cloud_run.get() else "Qwen"
+
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("OPSPILOT_LLM_HOME") or
@@ -60,13 +68,17 @@ def infer(facts, timeout=90):
 
 
 def complete(system, facts, grammar, first_key, timeout):
+    provider = cloud_run.get()
+    if provider is not None:
+        return provider.complete(system, facts, first_key, timeout)
     prompt = (f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n"
               + json.dumps(facts) + "<|im_end|>\n<|im_start|>assistant\n")
     command = [str(HOME / "runtime/llama-completion.exe"), "-m", str(HOME / "model.gguf"),
                "-c", "2048", "-n", "100", "-t", "4", "--temp", "0", "--seed", "42",
                "--no-warmup", "--no-display-prompt", "--no-conversation", "--simple-io",
                "--grammar", grammar, "-p", prompt]
-    result = subprocess.run(command, capture_output=True, timeout=timeout, check=True, stdin=subprocess.DEVNULL)
+    result = subprocess.run(command, capture_output=True, timeout=timeout, check=True, stdin=subprocess.DEVNULL,
+                            env={k: v for k, v in os.environ.items() if k.upper() != "OPENAI_API_KEY"})
     text = result.stdout.decode("utf-8", errors="replace")
     start = text.find('{"' + first_key + '"')
     if start < 0:
