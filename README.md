@@ -1,6 +1,6 @@
 # OpsPilot AI
 
-**OpsPilot AI is a read-only AI assistant that helps support engineers investigate slow or failing APIs.** It analyzes logs and performance metrics, cites the evidence behind its diagnosis, and suggests what to check next.
+**OpsPilot AI is a read-only AI incident investigation agent that helps support engineers diagnose application and infrastructure incidents by analysing operational evidence, identifying probable root causes and recommending remediation.**
 
 The current demo uses a simulated banking service to show how engineers can trace failed portfolio requests to an exhausted database connection pool. OpsPilot works with recorded data and never changes the application.
 
